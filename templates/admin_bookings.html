@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Заявки на экскурсии — Панель администратора{% endblock %}
+
+{% block content %}
+<h1 class="page-heading mb-4">Заявки на экскурсии</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="ui-card py-3 px-4">
+            <div class="text-muted small">Всего заявок</div>
+            <div class="fs-4 fw-bold">{{ stats.total_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ui-card py-3 px-4">
+            <div class="text-muted small">На рассмотрении</div>
+            <div class="fs-4 fw-bold">{{ stats.pending_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ui-card py-3 px-4">
+            <div class="text-muted small">Сумма подтверждённых</div>
+            <div class="fs-4 fw-bold">{{ "%.0f"|format(stats.confirmed_sum) }} ₽</div>
+        </div>
+    </div>
+</div>
+
+<div class="ui-card">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <h2 class="h5 mb-0">Заявки на экскурсии ({{ bookings|length }})</h2>
+
+        <form method="get" action="{{ url_for('admin_bookings') }}" class="d-flex flex-wrap gap-2">
+            <input type="text" name="search" value="{{ search }}"
+                   class="form-control form-control-bureau" style="width: 240px;"
+                   placeholder="Код, фамилия или экскурсия...">
+            <select name="status" class="form-select form-select-bureau" style="width: 190px;">
+                <option value="">Все статусы</option>
+                <option value="pending" {% if status == 'pending' %}selected{% endif %}>На рассмотрении</option>
+                <option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>Подтверждённые</option>
+                <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Отклонённые</option>
+            </select>
+            <button type="submit" class="btn-terracotta">Найти</button>
+            {% if search or status %}
+                <a href="{{ url_for('admin_bookings') }}" class="btn-outline-bureau">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-bureau">
+            <thead>
+                <tr>
+                    <th>Код заявки</th>
+                    <th>Клиент</th>
+                    <th>Экскурсия</th>
+                    <th>Дата и время</th>
+                    <th>Участников</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.booking_code }}</td>
+                    <td>{{ booking.last_name }} {{ booking.name }} {{ booking.patronymic or '' }}</td>
+                    <td>{{ booking.excursion_title }}</td>
+                    <td>
+                        {% if booking.excursion_date %}
+                            {{ booking.excursion_date.strftime('%d.%m.%Y, %H:%M') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ booking.seats_count }}</td>
+                    <td>{{ "%.0f"|format(booking.total_price) }} ₽</td>
+                    <td>
+                        {% if booking.status == 'confirmed' %}
+                            Подтверждена
+                        {% elif booking.status == 'cancelled' %}
+                            Отклонена
+                        {% else %}
+                            На рассмотрении
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if booking.status == 'pending' %}
+                        <form method="post" action="{{ url_for('change_booking_status', booking_id=booking.id) }}" class="d-flex flex-column gap-1">
+                            <button type="submit" name="status" value="confirmed" class="btn-terracotta py-1 px-2 small">
+                                Подтвердить
+                            </button>
+                            <button type="submit" name="status" value="cancelled" class="btn-terracotta py-1 px-2 small">
+                                Отклонить
+                            </button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted small">Обработана</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">Заявки не найдены</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

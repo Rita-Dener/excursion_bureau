@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Список клиентов — Панель администратора{% endblock %}
+
+{% block content %}
+<h1 class="page-heading mb-4">Список клиентов</h1>
+
+<div class="ui-card">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <h2 class="h5 mb-0">Список клиентов ({{ clients|length }})</h2>
+
+        <form method="get" action="{{ url_for('admin_clients') }}" class="d-flex flex-wrap gap-2">
+            <input type="text" name="search" value="{{ search }}"
+                   class="form-control form-control-bureau" style="width: 250px;"
+                   placeholder="ФИО, телефон или email...">
+            <button type="submit" class="btn-terracotta">Найти</button>
+            {% if search %}
+                <a href="{{ url_for('admin_clients') }}" class="btn-outline-bureau">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-bureau">
+            <thead>
+                <tr>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr>
+                    <td>{{ client.last_name }} {{ client.name }} {{ client.patronymic or '' }}</td>
+                    <td>{{ client.phone }}</td>
+                    <td>{{ client.email }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-4">Клиенты не найдены</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

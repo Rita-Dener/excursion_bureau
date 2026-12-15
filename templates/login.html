@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Вход в систему — Экскурсионное бюро{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">Вход в систему</h1>
+<p class="page-subtitle">Авторизация для сотрудников и клиентов</p>
+
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="ui-card">
+            <form method="post">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.login.label(class="form-label-bureau") }}
+                    {{ form.login(class="form-control form-control-bureau", placeholder="Логин") }}
+                    {% for error in form.login.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.password.label(class="form-label-bureau") }}
+                    {{ form.password(class="form-control form-control-bureau", placeholder="••••••••") }}
+                    {% for error in form.password.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex gap-3">
+                    {{ form.submit(class="btn-terracotta flex-fill") }}
+                    <a href="{{ url_for('index') }}" class="btn-outline-bureau flex-fill">Назад</a>
+                </div>
+                <p>Логин: admin_elena,<br> Пароль: 123</p>
+                <p>Логин: admin_sergey,<br> Пароль: 123</p>
+                <p>Логин: Anna,<br> Пароль: 12345</p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

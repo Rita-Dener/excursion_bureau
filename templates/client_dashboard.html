@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет клиента{% endblock %}
+
+{% block content %}
+<h1 class="page-heading mb-4">Личный кабинет клиента</h1>
+
+<div class="ui-card">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="h5 mb-1">
+                Здравствуйте, {{ client.last_name }} {{ client.name }} {{ client.patronymic or '' }}
+            </h2>
+            <p class="text-muted small mb-0">
+                Телефон: {{ client.phone or '—' }} · Email: {{ client.email or '—' }}
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('client_profile') }}" class="btn-outline-bureau">Мои данные</a>
+            <a href="{{ url_for('client_change_password') }}" class="btn-outline-bureau">Сменить пароль</a>
+            <a href="{{ url_for('booking_page') }}" class="btn-terracotta">Подать новую заявку</a>
+        </div>
+    </div>
+
+    <form method="get" action="{{ url_for('client_dashboard') }}" class="d-flex flex-wrap gap-2 mb-4">
+        <select name="status" class="form-select form-select-bureau" style="width: 220px;">
+            <option value="">Все статусы ({{ bookings|length }})</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>На рассмотрении</option>
+            <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Подтверждённые</option>
+            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Отклонённые / отменённые</option>
+        </select>
+        <button type="submit" class="btn-terracotta">Показать</button>
+        {% if status_filter %}
+            <a href="{{ url_for('client_dashboard') }}" class="btn-outline-bureau">Сбросить</a>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table class="table-bureau">
+            <thead>
+                <tr>
+                    <th>Код заявки</th>
+                    <th>Экскурсия</th>
+                    <th>Дата и время</th>
+                    <th>Участников</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.booking_code }}</td>
+                    <td>{{ booking.excursion_title }}</td>
+                    <td>{{ booking.excursion_date.strftime('%d.%m.%Y, %H:%M') }}</td>
+                    <td>{{ booking.seats_count }}</td>
+                    <td>{{ "%.0f"|format(booking.total_price) }} ₽</td>
+                    <td>
+                        {% if booking.status == 'confirmed' %}
+                            Подтверждена
+                        {% elif booking.status == 'cancelled' %}
+                            Отменена / отклонена
+                        {% else %}
+                            На рассмотрении
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if booking.status == 'pending' %}
+                        <form method="post" action="{{ url_for('client_cancel_booking', booking_id=booking.id) }}">
+                            <button type="submit" class="action-link-terracotta">Отменить</button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">Заявок не найдено</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

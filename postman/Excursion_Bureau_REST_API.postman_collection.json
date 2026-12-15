@@ -1,0 +1,545 @@
+{
+  "info": {
+    "name": "Excursion Bureau REST API",
+    "description": "Коллекция из 16 тестовых сценариев (11 позитивных и 5 негативных) для тестирования REST API «Экскурсионное бюро».",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Позитивные тесты (T01–T11)",
+      "item": [
+        {
+          "name": "T01 - GET Список экскурсий",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Статус ответа 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Ответ является массивом экскурсий с полем free_seats', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('array');",
+                  "    if (data.length > 0) {",
+                  "        pm.expect(data[0]).to.have.property('free_seats');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/excursions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T02 - GET Экскурсия по ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Статус ответа 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/excursions/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T03 - POST Добавить экскурсию (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Статус ответа 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Создана новая экскурсия', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.title).to.eql('Вечерняя прогулка');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Вечерняя прогулка\",\n  \"description\": \"Маршрут по вечерним улицам и набережным.\",\n  \"duration_hours\": 2.0,\n  \"date_time\": \"2026-12-25T18:00:00\",\n  \"price\": 1600,\n  \"capacity\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/excursions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T04 - PUT Изменить экскурсию (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1750,\n  \"capacity\": 12\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/excursions/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions",
+                "4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T05 - DELETE Удалить экскурсию (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/excursions/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions",
+                "4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T06 - POST Оформить заявку",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Статус ответа 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Возвращён код бронирования и расчёт суммы', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.booking_code).to.match(/^BK-\\d{4}$/);",
+                  "    pm.expect(jsonData.total_price).to.eql(3000);",
+                  "    pm.expect(jsonData.status).to.eql('pending');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"excursion_id\": 1,\n  \"last_name\": \"Смирнова\",\n  \"name\": \"Анна\",\n  \"phone\": \"+7 (999) 123-45-67\",\n  \"email\": \"anna.smirnova@example.com\",\n  \"seats_count\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T07 - GET Список заявок (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/bookings?status=pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "T08 - GET Заявка по ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/bookings/3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "3"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T09 - PUT Изменить число мест в заявке (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seats_count\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings/3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "3"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T10 - PATCH Подтвердить заявку (Прикладной маршрут)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Статус ответа 200 OK и заявка подтверждена', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('confirmed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings/3/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "3",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T11 - DELETE Удалить заявку (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/bookings/3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "3"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Негативные тесты (T12–T16)",
+      "item": [
+        {
+          "name": "T12 - Негативный: некорректное число мест (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"excursion_id\": 1,\n  \"last_name\": \"Тестов\",\n  \"name\": \"Тест\",\n  \"phone\": \"+7 (999) 000-00-00\",\n  \"email\": \"test@example.com\",\n  \"seats_count\": -2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T13 - Негативный: нет обязательного поля price (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тестовая экскурсия\",\n  \"description\": \"Описание\",\n  \"duration_hours\": 2.0,\n  \"date_time\": \"2026-12-25T18:00:00\",\n  \"capacity\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/excursions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T14 - Негативный: несуществующая экскурсия (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/excursions/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions",
+                "999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T15 - Негативный: запрос без X-API-Key (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Отказ в доступе без API-ключа (401)', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Без ключа\",\n  \"description\": \"Описание\",\n  \"duration_hours\": 2.0,\n  \"date_time\": \"2026-12-25T18:00:00\",\n  \"price\": 1500,\n  \"capacity\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/excursions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excursions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T16 - Негативный: превышение вместимости (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Сработало бизнес-правило нехватки мест (409)', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "    pm.expect(pm.response.json().error).to.eql('INSUFFICIENT_SEATS');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"excursion_id\": 1,\n  \"last_name\": \"Смирнова\",\n  \"name\": \"Анна\",\n  \"phone\": \"+7 (999) 123-45-67\",\n  \"email\": \"anna.smirnova@example.com\",\n  \"seats_count\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

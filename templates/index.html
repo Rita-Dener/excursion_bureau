@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Экскурсионное бюро — Главная{% endblock %}
+
+{% block content %}
+<section class="row align-items-center g-4 pb-5 mb-4 border-bottom">
+    <div class="col-lg-6">
+        <p class="text-uppercase small mb-2" style="color: var(--accent-terracotta); font-weight: 600;">
+            О компании
+        </p>
+        <h1 class="page-heading text-start mb-3" style="font-size: 2.5rem;">
+            Экскурсии по лучшим маршрутам
+        </h1>
+        <p class="text-muted fs-5 mb-0">
+            Откройте для себя захватывающие истории, культурные памятники и уникальные уголки
+            в сопровождении опытных гидов.
+        </p>
+    </div>
+    <div class="col-lg-6">
+        <img src="https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?auto=format&fit=crop&w=900&q=80"
+             alt="Экскурсии по лучшим маршрутам"
+             class="img-fluid rounded-4 shadow-sm w-100"
+             style="max-height: 310px; object-fit: cover;">
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <h2 class="h4 fw-bold mb-0">Популярные экскурсии ({{ excursions|length }})</h2>
+
+        <form method="get" action="{{ url_for('index') }}" class="d-flex flex-wrap gap-2">
+            <input type="text" name="search" value="{{ search }}"
+                   class="form-control form-control-bureau" style="width: 230px;"
+                   placeholder="Поиск по названию...">
+            <select name="sort" class="form-select form-select-bureau" style="width: 210px;">
+                <option value="date_asc" {% if sort == 'date_asc' %}selected{% endif %}>Сначала ближайшие</option>
+                <option value="date_desc" {% if sort == 'date_desc' %}selected{% endif %}>Сначала поздние</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+            </select>
+            <button type="submit" class="btn-terracotta">Найти</button>
+            {% if search or sort != 'date_asc' %}
+                <a href="{{ url_for('index') }}" class="btn-outline-bureau">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if excursions %}
+    <div class="row g-4">
+        {% for excursion in excursions %}
+        <div class="col-md-4">
+            <div class="excursion-card">
+                <img src="{{ excursion.image_url or url_for('static', filename='img/default_tour.jpg') }}"
+                     alt="{{ excursion.title }}">
+                <div class="excursion-card-body">
+                    <h3 class="h5 fw-bold mb-1">{{ excursion.title }}</h3>
+                    <p class="text-muted small mb-3">
+                        от {{ "%.0f"|format(excursion.price) }} ₽ · {{ excursion.duration_hours }} ч
+                    </p>
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{{ url_for('excursion_detail', excursion_id=excursion.id) }}" class="btn-outline-bureau flex-fill">
+                            Подробнее
+                        </a>
+                        <a href="{{ url_for('booking_page', excursion_id=excursion.id) }}" class="btn-terracotta flex-fill">
+                            Подать заявку
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ui-card text-center text-muted py-5">
+        По вашему запросу экскурсии не найдены.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

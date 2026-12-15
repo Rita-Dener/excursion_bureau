@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Список сотрудников — Панель администратора{% endblock %}
+
+{% block content %}
+<h1 class="page-heading mb-4">Список сотрудников</h1>
+
+<div class="ui-card">
+    <div class="d-flex justify-content-end mb-4">
+        <a href="{{ url_for('admin_staff_new') }}" class="btn-terracotta">+ Добавить сотрудника</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-bureau">
+            <thead>
+                <tr>
+                    <th>Логин</th>
+                    <th>Роль</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in staff %}
+                <tr>
+                    <td>{{ user.login }}</td>
+                    <td>Администратор</td>
+                    <td class="text-center">
+                        <a href="{{ url_for('admin_staff_edit', user_id=user.id) }}" class="action-link-terracotta">
+                            Редактировать
+                        </a>
+                        <form method="post" action="{{ url_for('admin_staff_delete', user_id=user.id) }}" class="d-inline">
+                            <button type="submit" class="action-link-terracotta">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

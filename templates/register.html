@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — Экскурсионное бюро{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">Регистрация</h1>
+<p class="page-subtitle">Создание учётной записи клиента</p>
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="ui-card">
+            <form method="post">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.login.label(class="form-label-bureau") }}
+                    {{ form.login(class="form-control form-control-bureau") }}
+                    {% for error in form.login.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.last_name.label(class="form-label-bureau") }}
+                    {{ form.last_name(class="form-control form-control-bureau") }}
+                    {% for error in form.last_name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label-bureau") }}
+                    {{ form.name(class="form-control form-control-bureau") }}
+                    {% for error in form.name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.patronymic.label(class="form-label-bureau") }}
+                    {{ form.patronymic(class="form-control form-control-bureau") }}
+                    {% for error in form.patronymic.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.phone.label(class="form-label-bureau") }}
+                    {{ form.phone(class="form-control form-control-bureau") }}
+                    {% for error in form.phone.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label-bureau") }}
+                    {{ form.email(class="form-control form-control-bureau") }}
+                    {% for error in form.email.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password.label(class="form-label-bureau") }}
+                    {{ form.password(class="form-control form-control-bureau") }}
+                    {% for error in form.password.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.repeat_password.label(class="form-label-bureau") }}
+                    {{ form.repeat_password(class="form-control form-control-bureau") }}
+                    {% for error in form.repeat_password.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex gap-3">
+                    {{ form.submit(class="btn-terracotta flex-fill") }}
+                    <a href="{{ url_for('index') }}" class="btn-outline-bureau flex-fill">Назад</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

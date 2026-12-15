@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Редактирование' if excursion else 'Добавление' }} экскурсии{% endblock %}
+
+{% block content %}
+<h1 class="page-heading mb-4">
+    {{ 'Редактирование' if excursion else 'Добавление' }} экскурсии
+</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="ui-card">
+            <form method="post" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.title.label(class="form-label-bureau") }}
+                    {{ form.title(class="form-control form-control-bureau") }}
+                    {% for error in form.title.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.date_time.label(class="form-label-bureau") }}
+                    <input type="datetime-local" id="date_time" name="date_time"
+                           class="form-control form-control-bureau"
+                           value="{{ form.date_time.data or '' }}" required>
+                    {% for error in form.date_time.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.duration_hours.label(class="form-label-bureau") }}
+                    {{ form.duration_hours(class="form-control form-control-bureau", step="0.5", min="0.5") }}
+                    {% for error in form.duration_hours.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.price.label(class="form-label-bureau") }}
+                    {{ form.price(class="form-control form-control-bureau", step="1", min="0") }}
+                    {% for error in form.price.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.capacity.label(class="form-label-bureau") }}
+                    {{ form.capacity(class="form-control form-control-bureau", min="1") }}
+                    {% for error in form.capacity.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.image_url.label(class="form-label-bureau") }}
+                    {{ form.image_url(class="form-control form-control-bureau") }}
+                    {% for error in form.image_url.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.description.label(class="form-label-bureau") }}
+                    {{ form.description(class="form-control form-control-bureau", rows="3") }}
+                    {% for error in form.description.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex gap-3">
+                    {{ form.submit(class="btn-terracotta flex-fill") }}
+                    <a href="{{ url_for('admin_excursions') }}" class="btn-outline-bureau flex-fill">Назад</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

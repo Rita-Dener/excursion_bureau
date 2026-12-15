@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Подача заявки на экскурсию{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">Подача заявки на экскурсию</h1>
+<p class="page-subtitle">Заполните контактные данные для оформления заявки</p>
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="ui-card mb-4">
+            <form method="post" action="{{ url_for('booking_page') }}">
+                <div class="mb-3">
+                    <label for="excursionSelect" class="form-label-bureau">Экскурсия</label>
+                    <select id="excursionSelect" name="excursion_id" class="form-select form-select-bureau" required>
+                        {% for item in excursions %}
+                        <option value="{{ item.id }}"
+                                data-price="{{ item.price }}"
+                                data-datetime="{{ item.date_time.strftime('%d.%m.%Y, %H:%M') }}"
+                                {% if selected_id == item.id %}selected{% endif %}>
+                            {{ item.title }} ({{ "%.0f"|format(item.price) }} ₽/чел.)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="excursionDateTime" class="form-label-bureau">Дата и время проведения</label>
+                    <input type="text" id="excursionDateTime" class="form-control form-control-bureau" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label for="lastName" class="form-label-bureau">Фамилия</label>
+                    <input type="text" id="lastName" name="last_name" class="form-control form-control-bureau"
+                           value="{{ client.last_name if client else '' }}"
+                           placeholder="Иванов" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="firstName" class="form-label-bureau">Имя</label>
+                    <input type="text" id="firstName" name="name" class="form-control form-control-bureau"
+                           value="{{ client.name if client else '' }}"
+                           placeholder="Иван" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="patronymic" class="form-label-bureau">Отчество (при наличии)</label>
+                    <input type="text" id="patronymic" name="patronymic" class="form-control form-control-bureau"
+                           value="{{ client.patronymic if client and client.patronymic else '' }}"
+                           placeholder="Иванович">
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label-bureau">Телефон</label>
+                    <input type="tel" id="phone" name="phone" class="form-control form-control-bureau"
+                           value="{{ client.phone if client else '' }}"
+                           placeholder="+7 (999) 123-45-67" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label-bureau">Email</label>
+                    <input type="email" id="email" name="email" class="form-control form-control-bureau"
+                           value="{{ client.email if client else '' }}"
+                           placeholder="ivanov@example.com" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="seatsCount" class="form-label-bureau">Количество участников</label>
+                    <input type="number" id="seatsCount" name="seats_count" class="form-control form-control-bureau"
+                           min="1" value="2" required>
+                </div>
+
+                <p class="fw-bold fs-5 my-3">
+                    Итого к оплате: <span id="totalPriceDisplay">3 000 ₽</span>
+                </p>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn-terracotta flex-fill">Отправить заявку</button>
+                    <a href="{{ url_for('index') }}" class="btn-outline-bureau flex-fill">Назад</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="ui-card">
+            <h2 class="h6 fw-bold mb-2">Проверить статус заявки по коду</h2>
+            <p class="text-muted small mb-3">Например: BK-1042</p>
+
+            <form method="get" action="{{ url_for('booking_page') }}" class="d-flex gap-2 mb-3">
+                <input type="text" name="code" value="{{ tracking_code }}"
+                       class="form-control form-control-bureau" placeholder="BK-1042">
+                <button type="submit" class="btn-outline-bureau">Проверить</button>
+            </form>
+
+            {% if tracked_booking %}
+            <div class="border-top pt-3 small">
+                <p class="mb-1"><b>Код заявки:</b> {{ tracked_booking.booking_code }}</p>
+                <p class="mb-1"><b>Экскурсия:</b> {{ tracked_booking.excursion_title }}</p>
+                <p class="mb-1"><b>Участников:</b> {{ tracked_booking.seats_count }}</p>
+                <p class="mb-1"><b>Сумма:</b> {{ "%.0f"|format(tracked_booking.total_price) }} ₽</p>
+                <p class="mb-0">
+                    <b>Статус:</b>
+                    {% if tracked_booking.status == 'confirmed' %}
+                        Подтверждена
+                    {% elif tracked_booking.status == 'cancelled' %}
+                        Отклонена
+                    {% else %}
+                        На рассмотрении
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
