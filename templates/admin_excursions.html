@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Список экскурсий — Панель администратора{% endblock %}
+{% block title %}Список экскурсий — Панель управления{% endblock %}
 
 {% block content %}
 <h1 class="page-heading mb-4">Список экскурсий</h1>
@@ -51,9 +51,13 @@
                         <a href="{{ url_for('admin_excursion_edit', excursion_id=excursion.id) }}" class="action-link-terracotta">
                             Редактировать
                         </a>
-                        <form method="post" action="{{ url_for('admin_excursion_delete', excursion_id=excursion.id) }}" class="d-inline">
-                            <button type="submit" class="action-link-terracotta">Удалить</button>
+                        {% if current_user.role == 'admin' %}
+                        <form method="post" action="{{ url_for('admin_excursion_delete', excursion_id=excursion.id) }}"
+                              class="d-inline" onsubmit="return confirm('Удалить экскурсию «{{ excursion.title }}»?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="action-link-terracotta text-danger">Удалить</button>
                         </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}

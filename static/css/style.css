@@ -226,3 +226,57 @@ body {
     padding: 10px 16px;
     margin-bottom: 12px;
 }
+
+/* === v2.0: бейджи ролей, статусов и страницы ошибок === */
+.role-badge {
+    display: inline-block;
+    background-color: #EBE4DA;
+    color: var(--text-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.status-in_review {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.status-confirmed {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.status-completed {
+    background-color: #E2E8F0;
+    color: #334155;
+}
+
+.status-cancelled {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+.error-code {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 4.2rem;
+    font-weight: 700;
+    color: var(--accent-terracotta);
+    line-height: 1;
+}

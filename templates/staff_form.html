@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
-{% block title %}{{ 'Редактирование' if user else 'Добавление' }} сотрудника{% endblock %}
+{% block title %}{{ 'Редактирование' if user else 'Добавление' }} пользователя{% endblock %}
 
 {% block content %}
-<h1 class="page-heading mb-4">{{ 'Редактирование' if user else 'Добавление' }} сотрудника</h1>
+<h1 class="page-heading mb-4">{{ 'Редактирование' if user else 'Добавление' }} пользователя</h1>
 
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
@@ -18,9 +18,17 @@
                     {% endfor %}
                 </div>
 
+                <div class="mb-3">
+                    {{ form.role_id.label(class="form-label-bureau") }}
+                    {{ form.role_id(class="form-select form-select-bureau") }}
+                    {% for error in form.role_id.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
                 <div class="mb-4">
                     {{ form.password.label(class="form-label-bureau") }}
-                    {{ form.password(class="form-control form-control-bureau") }}
+                    {{ form.password(class="form-control form-control-bureau", placeholder="Оставьте пустым, чтобы не менять") }}
                     {% for error in form.password.errors %}
                         <div class="text-danger small mt-1">{{ error }}</div>
                     {% endfor %}

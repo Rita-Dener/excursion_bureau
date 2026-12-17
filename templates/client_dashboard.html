@@ -22,11 +22,11 @@
     </div>
 
     <form method="get" action="{{ url_for('client_dashboard') }}" class="d-flex flex-wrap gap-2 mb-4">
-        <select name="status" class="form-select form-select-bureau" style="width: 220px;">
+        <select name="status" class="form-select form-select-bureau" style="width: 230px;">
             <option value="">Все статусы ({{ bookings|length }})</option>
-            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>На рассмотрении</option>
-            <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Подтверждённые</option>
-            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Отклонённые / отменённые</option>
+            {% for code, label in status_labels.items() %}
+                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
         </select>
         <button type="submit" class="btn-terracotta">Показать</button>
         {% if status_filter %}
@@ -50,27 +50,26 @@
             <tbody>
                 {% for booking in bookings %}
                 <tr>
-                    <td>{{ booking.booking_code }}</td>
+                    <td class="fw-semibold">{{ booking.booking_code }}</td>
                     <td>{{ booking.excursion_title }}</td>
                     <td>{{ booking.excursion_date.strftime('%d.%m.%Y, %H:%M') }}</td>
                     <td>{{ booking.seats_count }}</td>
                     <td>{{ "%.0f"|format(booking.total_price) }} ₽</td>
                     <td>
-                        {% if booking.status == 'confirmed' %}
-                            Подтверждена
-                        {% elif booking.status == 'cancelled' %}
-                            Отменена / отклонена
-                        {% else %}
-                            На рассмотрении
-                        {% endif %}
+                        <span class="status-badge status-{{ booking.status }}">
+                            {{ status_labels.get(booking.status, booking.status) }}
+                        </span>
                     </td>
                     <td class="text-center">
+                        <a href="{{ url_for('booking_history', booking_id=booking.id) }}" class="action-link-terracotta">
+                            История
+                        </a>
                         {% if booking.status == 'pending' %}
-                        <form method="post" action="{{ url_for('client_cancel_booking', booking_id=booking.id) }}">
-                            <button type="submit" class="action-link-terracotta">Отменить</button>
+                        <form method="post" action="{{ url_for('client_cancel_booking', booking_id=booking.id) }}"
+                              onsubmit="return confirm('Отменить заявку {{ booking.booking_code }}?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="action-link-terracotta text-danger">Отменить</button>
                         </form>
-                        {% else %}
-                            <span class="text-muted small">—</span>
                         {% endif %}
                     </td>
                 </tr>

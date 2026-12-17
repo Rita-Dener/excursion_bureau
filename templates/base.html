@@ -9,20 +9,31 @@
 </head>
 <body>
     <header class="navbar-bureau">
-        <div class="container d-flex justify-content-between align-items-center">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
             <a href="{{ url_for('index') }}" class="brand-title">
                 <span>🏛️</span>
                 <span>Экскурсионное бюро</span>
             </a>
 
-            <nav class="d-flex align-items-center gap-3">
+            <nav class="d-flex align-items-center flex-wrap gap-2">
                 {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                    <span class="role-badge">{{ current_user.role_name }}: {{ current_user.login }}</span>
                     <a href="{{ url_for('admin_bookings') }}" class="nav-link-bureau">Заявки</a>
                     <a href="{{ url_for('admin_excursions') }}" class="nav-link-bureau">Экскурсии</a>
-                    <a href="{{ url_for('admin_staff') }}" class="nav-link-bureau">Сотрудники</a>
+                    <a href="{{ url_for('admin_staff') }}" class="nav-link-bureau">Пользователи</a>
                     <a href="{{ url_for('admin_clients') }}" class="nav-link-bureau">Клиенты</a>
+                    <a href="{{ url_for('admin_audit') }}" class="nav-link-bureau">Аудит</a>
+                    <a href="{{ url_for('client_change_password') }}" class="nav-link-bureau">Пароль</a>
+                    <a href="{{ url_for('logout') }}" class="btn-nav-beige">Выход</a>
+                {% elif current_user.is_authenticated and current_user.role == 'manager' %}
+                    <span class="role-badge">{{ current_user.role_name }}: {{ current_user.login }}</span>
+                    <a href="{{ url_for('admin_bookings') }}" class="nav-link-bureau">Заявки</a>
+                    <a href="{{ url_for('admin_excursions') }}" class="nav-link-bureau">Экскурсии</a>
+                    <a href="{{ url_for('admin_clients') }}" class="nav-link-bureau">Клиенты</a>
+                    <a href="{{ url_for('client_change_password') }}" class="nav-link-bureau">Пароль</a>
                     <a href="{{ url_for('logout') }}" class="btn-nav-beige">Выход</a>
                 {% elif current_user.is_authenticated and current_user.role == 'client' %}
+                    <span class="role-badge">{{ current_user.role_name }}: {{ current_user.login }}</span>
                     <a href="{{ url_for('client_dashboard') }}" class="nav-link-bureau">Мои заявки</a>
                     <a href="{{ url_for('client_profile') }}" class="nav-link-bureau">Профиль</a>
                     <a href="{{ url_for('booking_page') }}" class="nav-link-bureau">Подать заявку</a>

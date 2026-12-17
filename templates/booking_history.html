@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}История статусов заявки {{ booking.booking_code }}{% endblock %}
+
+{% block content %}
+<h1 class="page-heading mb-4">История статусов заявки {{ booking.booking_code }}</h1>
+
+<div class="ui-card mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-8">
+            <p class="mb-1"><b>Экскурсия:</b> {{ booking.excursion_title }}</p>
+            <p class="mb-1"><b>Клиент:</b> {{ booking.last_name }} {{ booking.name }} {{ booking.patronymic or '' }}</p>
+            <p class="mb-1"><b>Участников:</b> {{ booking.seats_count }} · <b>Сумма:</b> {{ "%.0f"|format(booking.total_price) }} ₽</p>
+            <p class="mb-0">
+                <b>Текущий статус:</b>
+                <span class="status-badge status-{{ booking.status }}">
+                    {{ status_labels.get(booking.status, booking.status) }}
+                </span>
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if current_user.role in ('admin', 'manager') %}
+                <a href="{{ url_for('admin_bookings') }}" class="btn-outline-bureau">Назад к заявкам</a>
+            {% else %}
+                <a href="{{ url_for('client_dashboard') }}" class="btn-outline-bureau">Назад в кабинет</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="ui-card">
+    <h2 class="h5 mb-3">Хронология переходов ({{ history|length }})</h2>
+
+    <div class="table-responsive">
+        <table class="table-bureau">
+            <thead>
+                <tr>
+                    <th>Дата и время</th>
+                    <th>Прежний статус</th>
+                    <th>Новый статус</th>
+                    <th>Инициатор</th>
+                    <th>Комментарий</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.changed_at.strftime('%d.%m.%Y, %H:%M:%S') if item.changed_at else '—' }}</td>
+                    <td>
+                        {% if item.old_status %}
+                            <span class="status-badge status-{{ item.old_status }}">
+                                {{ status_labels.get(item.old_status, item.old_status) }}
+                            </span>
+                        {% else %}
+                            <span class="text-muted small">Создание</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ item.new_status }}">
+                            {{ status_labels.get(item.new_status, item.new_status) }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if item.changed_by_login %}
+                            {{ item.changed_by_login }}
+                            {% if item.changed_by_role %}
+                                <span class="text-muted small">({{ item.changed_by_role }})</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted small">Гость / Система</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.comment or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Записи истории отсутствуют</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
